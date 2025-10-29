@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tic Tac Toe 💖💙</title>
+  <style>
+    body {
+      background: linear-gradient(135deg, #ff99cc, #66ccff);
+      font-family: "Poppins", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    h1 {
+      color: white;
+      text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    #game {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-template-rows: repeat(3, 100px);
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .cell {
+      background-color: rgba(255, 255, 255, 0.85);
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5em;
+      font-weight: bold;
+      color: #ff3399;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .cell:hover {
+      transform: scale(1.1);
+      background-color: #e0f7ff;
+    }
+
+    #status {
+      margin-top: 20px;
+      font-size: 1.2em;
+      color: white;
+      font-weight: bold;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 1em;
+      background-color: #ff66b2;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #66ccff;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎮 Tic Tac Toe </h1>
+  <div id="game"></div>
+  <div id="status"></div>
+  <button onclick="resetGame()">🔁 Restart</button>
+
+  <script>
+    const game = document.getElementById("game");
+    const status = document.getElementById("status");
+    let board = ["", "", "", "", "", "", "", "", ""];
+    let currentPlayer = "X";
+    let gameActive = true;
+
+    const winningConditions = [
+      [0, 1, 2],
+      [3, 4, 5],
+      [6, 7, 8],
+      [0, 3, 6],
+      [1, 4, 7],
+      [2, 5, 8],
+      [0, 4, 8],
+      [2, 4, 6],
+    ];
+
+    // Create game cells
+    for (let i = 0; i < 9; i++) {
+      const cell = document.createElement("div");
+      cell.classList.add("cell");
+      cell.dataset.index = i;
+      cell.addEventListener("click", handleCellClick);
+      game.appendChild(cell);
+    }
+
+    function handleCellClick(e) {
+      const index = e.target.dataset.index;
+      if (board[index] !== "" || !gameActive) return;
+
+      board[index] = currentPlayer;
+      e.target.textContent = currentPlayer;
+      checkWinner();
+
+      if (gameActive && currentPlayer === "X") {
+        currentPlayer = "O";
+        setTimeout(computerMove, 500);
+      }
+    }
+
+    function computerMove() {
+      const emptyCells = board
+        .map((val, idx) => (val === "" ? idx : null))
+        .filter((val) => val !== null);
+      if (emptyCells.length === 0) return;
+
+      const randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+      board[randomIndex] = "O";
+      document.querySelectorAll(".cell")[randomIndex].textContent = "O";
+
+      checkWinner();
+      if (gameActive) currentPlayer = "X";
+    }
+
+    function checkWinner() {
+      for (const condition of winningConditions) {
+        const [a, b, c] = condition;
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+          status.textContent = 🎉 Player ${board[a]} wins!;
+          gameActive = false;
+          highlightWin(condition);
+          return;
+        }
+      }
+
+      if (!board.includes("")) {
+        status.textContent = "😅 It's a Draw!";
+        gameActive = false;
+        return;
+      }
+
+      status.textContent = Player ${currentPlayer === "X" ? "O" : "X"}'s Turn;
+    }
+
+    function highlightWin(condition) {
+      condition.forEach((index) => {
+        document.querySelectorAll(".cell")[index].style.backgroundColor = "#ff99cc";
+        document.querySelectorAll(".cell")[index].style.color = "#0066cc";
+      });
+    }
+
+    function resetGame() {
+      board = ["", "", "", "", "", "", "", "", ""];
+      currentPlayer = "X";
+      gameActive = true;
+      document.querySelectorAll(".cell").forEach((cell) => {
+        cell.textContent = "";
+        cell.style.backgroundColor = "rgba(255,255,255,0.85)";
+        cell.style.color = "#ff3399";
+      });
+      status.textContent = "";
+    }
+  </script>
+</body>
+</html>
